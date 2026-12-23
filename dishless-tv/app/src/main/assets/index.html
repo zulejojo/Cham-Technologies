@@ -25,6 +25,9 @@ button{cursor:pointer}
 <main>
 <h1>Dishless</h1>
 <style>
+#cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 16px;padding:2px 20px}
+#cats button{flex:none;height:44px;padding:0 16px;border:1px solid #5f8086;border-radius:22px;background:none}
+#cats [aria-pressed=true]{background:var(--ink);color:#10292e;font-weight:600}
 #pic{display:block;width:100%;border-radius:16px}
 #name{font-size:40px;line-height:1.1;font-weight:600;margin:18px 0 4px;overflow-wrap:anywhere}
 #watch{margin:16px 0 20px}
@@ -34,12 +37,13 @@ button{cursor:pointer}
 #dial [aria-pressed=true]{color:#fff;font-weight:600}
 #dial [aria-pressed=true]::before{width:5px;margin-left:-2px;border-radius:3px;background:var(--sig)}
 </style>
+<div id="cats" role="group" aria-label="Sections"></div>
 <svg id="pic" viewBox="0 0 350 170" aria-hidden="true">
 <rect id="sky" width="350" height="170" fill="#24566b"/><circle id="sun" cx="256" cy="64" r="40" fill="#f6c945"/>
 <path d="M0 118 60 70 108 108 172 52 238 114 290 84 350 122V170H0Z" fill="#0b1d21" opacity=".45"/><path d="M0 146Q90 116 180 142T350 136V170H0Z" fill="#0b1d21"/>
 </svg>
-<p id="name">Al Jazeera Arabic</p>
-<p id="kind" class="note">News in Arabic</p>
+<p id="name">Rotana Cinema</p>
+<p id="kind" class="note">Arabic movies, live</p>
 <a id="watch" class="go" href="#">Watch live</a>
 <div id="dial" role="group" aria-label="Choose a channel"></div>
 
@@ -52,7 +56,8 @@ button{cursor:pointer}
 #list [aria-pressed=true]{color:var(--sig)}
 #list [aria-pressed=true] path{fill:currentColor}
 </style>
-<h2>Free channels and movies</h2>
+<h2>In this section</h2>
+<p id="empty" class="note" hidden>Tap the star next to a channel, or add your own below, and it shows up here.</p>
 <ul id="list"></ul>
 
 <style>
@@ -73,39 +78,74 @@ form .go{margin-top:6px}
 </main>
 <script>
 {
+const PAL=[['#24566b','#f6c945'],['#8a3b2c','#ffb48a'],['#5a4a86','#f3c6db'],['#2c6b57','#f2ebc4'],['#6b2f55','#ffc2a1'],['#1f5f8b','#dff0ff']];
 const BASE=[
-['aja','Al Jazeera Arabic','News in Arabic','https://live-hls-web-aja.getaj.net/AJA/index.m3u8','#8a5a1f','#ffd98a'],
-['aje','Al Jazeera English','News and documentaries','https://live-hls-web-aje.getaj.net/AJE/index.m3u8','#7a4a1c','#ffc873'],
-['arabiya','Al Arabiya','News in Arabic','https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8','#7d2f2f','#ffb9a1'],
-['f24','France 24','News in English','https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8','#1f5f8b','#dff0ff'],
-['dw','DW','News and documentaries in English','https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8','#24566b','#e8f4f8'],
-['nhk','NHK World Japan','Culture and travel in English','https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8','#5a4a86','#f3c6db'],
-['trt1','TRT 1','Series and movies in Turkish','https://tv-trt1.medya.trt.com.tr/master.m3u8','#8a3b2c','#ffb48a'],
-['notld','Night of the Living Dead','Movie, 1968, horror','archive:night-of-the-living-dead-1968_202110','#2b3350','#dfe6f5'],
-['hgf','His Girl Friday','Movie, 1940, comedy','archive:his-girl-friday-1940_202404','#6b2f55','#ffc2a1'],
-['doa','D.O.A.','Movie, 1950, thriller','archive:doa_1949','#3b4a5c','#ff9d6b'],
-['hitch','The Hitch-Hiker','Movie, 1953, thriller','archive:Hitch_Hiker','#2c6b57','#f2ebc4'],
-].map(([id,name,kind,url,sky,sun])=>({id,name,kind,url,sky,sun}));
+["Movies", "rotana", "Rotana Cinema", "Arabic movies, live", "https://rotana.hibridcdn.net/rotananet/cinemamasr_net-7Y83PP5adWixDF93/playlist.m3u8"],
+["Movies", "frm", "FilmRise Movies", "Hollywood and indie movies, live", "http://dai2.xumo.com/xumocdn/p=roku/amagi_hls_data_xumo1212A-filmrisefreemovies/CDN/playlist.m3u8"],
+["Movies", "ahm", "Action Hollywood Movies", "Action movies, live", "https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg01076-lightningintern-actionhollywood-samsungnz/playlist.m3u8"],
+["Movies", "frs", "FilmRise Sci-Fi", "Science fiction, live", "http://dai2.xumo.com/xumocdn/p=roku/amagi_hls_data_xumo1212A-rokufilmrisesci-fi/CDN/master.m3u8"],
+["Movies", "fdet", "Film Detective", "Classic movies, live", "https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8"],
+["Movies", "wmax", "Wazobia Max TV", "Nigerian entertainment, live", "https://wazobia.live:8333/channel/wmax.m3u8"],
+["Movies", "trt1", "TRT 1", "Turkish series and movies, live", "https://tv-trt1.medya.trt.com.tr/master.m3u8"],
+["Movies", "charade", "Charade", "1963, comedy thriller", "https://archive.org/download/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie/Charade_READY.mp4"],
+["Movies", "hgf", "His Girl Friday", "1940, comedy", "https://archive.org/download/his_girl_friday/his_girl_friday.mp4"],
+["Movies", "notld", "Night of the Living Dead", "1968, horror", "https://archive.org/download/night_of_the_living_dead_dvd/Night.mp4"],
+["Movies", "general", "The General", "1926, silent comedy", "https://archive.org/download/The_General_Buster_Keaton/The_General.mp4"],
+["Movies", "sherlock", "Sherlock Jr.", "1924, silent comedy", "https://archive.org/download/sherlockjr1924_201909/Sherlock%20Jr.%20-%20Buster%20Keaton%20%281924%29%20HD%20%5B720p%5D.mp4"],
+["Movies", "john", "Meet John Doe", "1941, drama", "https://archive.org/download/meet_john_doe/meet_john_doe.mp4"],
+["Movies", "stranger", "The Stranger", "1946, thriller", "https://archive.org/download/TheStranger_0/The_Stranger.mp4"],
+["Movies", "doa", "D.O.A.", "1949, thriller", "https://archive.org/download/d.-o.-a.-1950/D.O.A.%20%281949%29.mp4"],
+["Movies", "haunted", "House on Haunted Hill", "1959, horror", "https://archive.org/download/The_House_On_Haunted_Hill/The_House_On_Haunted_Hill.mp4"],
+["Movies", "lastman", "The Last Man on Earth", "1964, science fiction", "https://archive.org/download/the-last-man-on-earth-1964_20251031/The%20Last%20Man%20on%20Earth%20-%201964/The%20Last%20Man%20on%20Earth%20-%201964.mp4"],
+["News", "aja", "Al Jazeera Arabic", "News in Arabic", "https://live-hls-web-aja.getaj.net/AJA/index.m3u8"],
+["News", "aje", "Al Jazeera English", "News and documentaries", "https://live-hls-web-aje.getaj.net/AJE/index.m3u8"],
+["News", "arabiya", "Al Arabiya", "News in Arabic", "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"],
+["News", "f24", "France 24", "World news in English", "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8"],
+["News", "dw", "DW", "World news in English", "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"],
+["News", "ncentral", "News Central", "African news", "https://wf.newscentral.ng:8443/hls/stream.m3u8"],
+["News", "sabc", "SABC News", "South African news", "https://sabconetanw.cdn.mangomolo.com/news/smil:news.stream.smil/chunklist_b250000_t64MjQwcA==.m3u8"],
+["News", "abc", "ABC News Live", "US news", "https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master.m3u8"],
+["News", "cbs", "CBS News", "US news", "https://dai.google.com/linear/hls/event/Sid4xiTQTkCT1SLu6rjUSQ/master.m3u8"],
+["News", "reuters", "Reuters", "World news", "https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-rakutenuk/playlist.m3u8"],
+["News", "cgtn", "CGTN", "World news from China", "https://news.cgtn.com/resource/live/english/cgtn-news.m3u8"],
+["News", "india", "India Today", "Indian news", "https://indiatodaylive.akamaized.net/hls/live/2014320/indiatoday/indiatodaylive/playlist.m3u8"],
+["News", "nhk", "NHK World Japan", "News, culture and travel", "https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8"],
+["Cartoons", "space", "Spacetoon", "Cartoons in Arabic, live", "https://streams.spacetoon.com/live/stchannel/smil:livesmil.smil/playlist.m3u8"],
+["Cartoons", "majid", "Majid TV", "Cartoons in Arabic, live", "https://admdn5.cdn.mangomolo.com/majid/smil:majid.stream.smil/playlist.m3u8"],
+["Cartoons", "toong", "Toon Goggles", "Cartoons in English, live", "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=37"],
+["Cartoons", "trtc", "TRT Çocuk", "Cartoons in Turkish, live", "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8"],
+["Cartoons", "gull", "Gulliver's Travels", "1939, full-length cartoon", "archive:GulliversTravels1939_201707"],
+["Cartoons", "super", "Superman", "1941, short cartoon", "https://archive.org/download/superman_1941/superman_1941_512kb.mp4"],
+["Cartoons", "bunny", "Big Buck Bunny", "2008, short cartoon", "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4"],
+["Cartoons", "cam1", "Caminandes: Llama Drama", "2013, short cartoon", "https://archive.org/download/Caminandes1LlamaDrama/01_llama_drama_1080p.mp4"],
+["Cartoons", "cam3", "Caminandes: Llamigos", "2016, short cartoon", "https://archive.org/download/CaminandesLlamigos/Caminandes_%20Llamigos-1080p.mp4"],
+["Cartoons", "spring", "Spring", "2019, short cartoon", "https://archive.org/download/springopenmovie/springopenmovie.mp4"],
+["Cartoons", "wing", "Wing It!", "2023, short cartoon", "https://archive.org/download/wing_it/wing_it.mp4"]
+].map(([cat,id,name,kind,url],n)=>({cat,id,name,kind,url,sky:PAL[n%6][0],sun:PAL[n%6][1]}));
+const CATS=['Movies','News','Cartoons','My list'];
 const play=c=>'dishless://play?u='+encodeURIComponent(c.url)+'&n='+encodeURIComponent(c.name);
 const $=i=>document.getElementById(i);
-let st={fav:[],add:[],cur:'aja'};
+let st={fav:[],add:[],cur:'rotana',cat:'Movies'};
 try{const s=JSON.parse(localStorage.getItem('dishless2'));if(s)st={...st,...s}}catch{}
 const save=()=>{try{localStorage.setItem('dishless2',JSON.stringify(st))}catch{}};
 const all=()=>{const a=[...BASE,...st.add.map(c=>({...c,kind:'Added by you',mine:true,sky:'#4a5f64',sun:'#d9ede8'}))];
 return [...a.filter(c=>st.fav.includes(c.id)),...a.filter(c=>!st.fav.includes(c.id))]};
+const shown=()=>all().filter(c=>st.cat==='My list'?c.mine||st.fav.includes(c.id):c.cat===st.cat);
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 const icon=(d)=>{const w=el('span');w.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>';return w.firstChild};
 const STAR='M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',X='M6 6l12 12M18 6L6 18';
 function show(){
  const c=all().find(c=>c.id===st.cur)||BASE[0];
- $('name').textContent=c.name;$('kind').textContent=c.kind;$('watch').href=play(c);$('watch').textContent=c.kind.startsWith('Movie')?'Play movie':'Watch live';
+ $('name').textContent=c.name;$('kind').textContent=c.kind;$('watch').href=play(c);$('watch').textContent=/^archive:|archive\.org/.test(c.url)?'Play':'Watch live';
  $('sky').setAttribute('fill',c.sky);$('sun').setAttribute('fill',c.sun);
  for(const b of $('dial').children)b.setAttribute('aria-pressed',b.dataset.id===c.id);
 }
 function draw(){
- $('dial').replaceChildren(...all().map(c=>{const b=el('button',{type:'button',textContent:c.name.replace('Al Jazeera ','AJ ')});
+ $('cats').replaceChildren(...CATS.map(n=>{const b=el('button',{type:'button',textContent:n});b.setAttribute('aria-pressed',n===st.cat);b.onclick=()=>{st.cat=n;const f=shown()[0];if(f)st.cur=f.id;save();draw();$('dial').scrollLeft=0};return b}));
+ $('empty').hidden=shown().length>0;
+ $('dial').replaceChildren(...shown().map(c=>{const b=el('button',{type:'button',textContent:c.name.replace('Al Jazeera ','AJ ')});
   b.dataset.id=c.id;b.setAttribute('aria-label',c.name);b.onclick=()=>{st.cur=c.id;save();show()};return b}));
- $('list').replaceChildren(...all().map(c=>{
+ $('list').replaceChildren(...shown().map(c=>{
   const on=st.fav.includes(c.id),a=el('a',{href:play(c)},c.name,el('span',{textContent:c.kind}));
   a.addEventListener('click',()=>{st.cur=c.id;save();show()});
   const s=el('button',{type:'button'},icon(STAR));s.setAttribute('aria-label','Favorite '+c.name);s.setAttribute('aria-pressed',on);
@@ -121,7 +161,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
  try{url=new URL($('u').value.trim())}catch{}
  if(!name)return $('msg').textContent='Enter a channel name first.';
  if(!url||!/^https?:$/.test(url.protocol))return $('msg').textContent='Enter a full link that starts with http:// or https://';
- const id='u'+Date.now();st.add=[...st.add,{id,name,url:url.href}];st.cur=id;save();draw();
+ const id='u'+Date.now();st.add=[...st.add,{id,name,url:url.href}];st.cur=id;st.cat='My list';save();draw();
  $('f').reset();$('msg').textContent=name+' added.';
 });
 draw();
