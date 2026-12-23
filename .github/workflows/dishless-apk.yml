@@ -1,0 +1,23 @@
+name: Build Dishless APK
+on:
+  push:
+    branches: [dishless-app]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle --no-daemon -p dishless-tv assembleDebug
+      - run: cp dishless-tv/app/build/outputs/apk/debug/app-debug.apk Dishless.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Dishless, path: Dishless.apk }
+      - name: Put the APK on a release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "dishless-${{ github.run_number }}" Dishless.apk --target "$GITHUB_SHA" --latest=false --title "Dishless ${{ github.run_number }}" --notes "Android app. Download Dishless.apk and open it to install."

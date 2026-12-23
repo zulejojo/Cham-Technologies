@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dishless</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10292e;--deep:#0b1d21;--ink:#f3f6f1;--soft:#b4caca;--line:#274449;--sig:#f6c945}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Readex Pro',system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:20px;font-weight:600;margin:0 0 14px}
+h2{font-size:18px;font-weight:600;margin:28px 0 4px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{display:grid;place-items:center;min-height:54px;padding:0 24px;border:0;border-radius:27px;background:var(--sig);color:#10292e;font-weight:600;text-decoration:none}
+.note{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Dishless</h1>
+<style>
+#pic{display:block;width:100%;border-radius:16px}
+#name{font-size:40px;line-height:1.1;font-weight:600;margin:18px 0 4px;overflow-wrap:anywhere}
+#watch{margin:16px 0 20px}
+#dial{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:14px 20px 8px;background:var(--deep)}
+#dial button{flex:0 0 84px;height:92px;padding:0;border:0;background:repeating-linear-gradient(90deg,#5f8086 0 1px,transparent 1px 12px) 0 22px/84px 14px no-repeat;color:var(--soft);font-size:14px;position:relative;padding-top:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dial button::before{content:"";position:absolute;left:50%;top:0;width:2px;height:36px;margin-left:-1px;background:#5f8086}
+#dial [aria-pressed=true]{color:#fff;font-weight:600}
+#dial [aria-pressed=true]::before{width:5px;margin-left:-2px;border-radius:3px;background:var(--sig)}
+</style>
+<svg id="pic" viewBox="0 0 350 170" aria-hidden="true">
+<rect id="sky" width="350" height="170" fill="#24566b"/><circle id="sun" cx="256" cy="64" r="40" fill="#f6c945"/>
+<path d="M0 118 60 70 108 108 172 52 238 114 290 84 350 122V170H0Z" fill="#0b1d21" opacity=".45"/><path d="M0 146Q90 116 180 142T350 136V170H0Z" fill="#0b1d21"/>
+</svg>
+<p id="name">MBC 2</p>
+<p id="kind" class="note">Movies</p>
+<a id="watch" class="go" target="_blank" rel="noopener" href="https://shahid.mbc.net/en/livestream/mbc2/livechannel-400917">Watch live</a>
+<div id="dial" role="group" aria-label="Choose a channel"></div>
+
+<style>
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+#list a{flex:1;display:block;padding:12px 0;color:var(--ink);text-decoration:none}
+#list span{display:block;font-size:14px;color:var(--soft)}
+#list button{flex:none;width:48px;height:48px;border:0;background:none;color:var(--soft);display:grid;place-items:center}
+#list [aria-pressed=true]{color:var(--sig)}
+#list [aria-pressed=true] path{fill:currentColor}
+</style>
+<h2>All channels</h2>
+<ul id="list"></ul>
+
+<style>
+form{display:grid;gap:8px;margin-top:28px;padding:18px;border-radius:16px;background:#1b3a40}
+form h2{margin:0}
+label{font-size:14px;margin-top:4px}
+input{height:48px;width:100%;padding:0 14px;border:1px solid #7c9a9f;border-radius:10px;background:var(--bg)}
+form .go{margin-top:6px}
+</style>
+<form id="f" novalidate>
+<h2>Add a channel</h2>
+<label for="n">Channel name</label><input id="n" maxlength="40" autocomplete="off">
+<label for="u">Official live page link</label><input id="u" type="url" placeholder="https://" autocomplete="off">
+<p id="msg" class="note" role="status">Paste the page where the broadcaster streams it.</p>
+<button class="go">Add channel</button>
+</form>
+<p class="note" style="margin-top:20px">MBC channels open in Shahid, MBC's official service. Some may need a sign-in or subscription, or be unavailable in your country. Favorites and added channels are saved on this device only.</p>
+</main>
+<script>
+{
+const S='https://shahid.mbc.net/en/livestream/';
+const BASE=[
+['mbc2','MBC 2','Movies','mbc2/livechannel-400917','#24566b','#f6c945'],
+['action','MBC Action','Action and sport','mbc-action/livechannel-400921','#8a3b2c','#ffb48a'],
+['max','MBC Max','Movies','mbc-max/livechannel-400924','#6b2f55','#ffc2a1'],
+['mbc4','MBC 4','Series and shows','mbc4/livechannel-400919','#5a4a86','#f3c6db'],
+['mbc5','MBC 5','General','mbc5/livechannel-387937','#2c6b57','#f2ebc4'],
+['bolly','MBC Bollywood','Indian movies and series','mbc-bollywood/livechannel-409387','#a04a24','#ffe08a'],
+['mact','Movies Action','Action movies','movies-action/livechannel-986064','#3b4a5c','#ff9d6b'],
+['mthr','Movies Thriller','Thrillers','movies-thriller/livechannel-986069','#2b3350','#dfe6f5'],
+].map(([id,name,kind,p,sky,sun])=>({id,name,kind,url:S+p,sky,sun}));
+const $=i=>document.getElementById(i);
+let st={fav:[],add:[],cur:'mbc2'};
+try{const s=JSON.parse(localStorage.getItem('dishless'));if(s)st={...st,...s}}catch{}
+const save=()=>{try{localStorage.setItem('dishless',JSON.stringify(st))}catch{}};
+const all=()=>{const a=[...BASE,...st.add.map(c=>({...c,kind:'Added by you',mine:true,sky:'#4a5f64',sun:'#d9ede8'}))];
+return [...a.filter(c=>st.fav.includes(c.id)),...a.filter(c=>!st.fav.includes(c.id))]};
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const icon=(d)=>{const w=el('span');w.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>';return w.firstChild};
+const STAR='M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',X='M6 6l12 12M18 6L6 18';
+function show(){
+ const c=all().find(c=>c.id===st.cur)||BASE[0];
+ $('name').textContent=c.name;$('kind').textContent=c.kind;$('watch').href=c.url;
+ $('sky').setAttribute('fill',c.sky);$('sun').setAttribute('fill',c.sun);
+ for(const b of $('dial').children)b.setAttribute('aria-pressed',b.dataset.id===c.id);
+}
+function draw(){
+ $('dial').replaceChildren(...all().map(c=>{const b=el('button',{type:'button',textContent:c.name.replace(/^MBC (?=[A-Z])/,'')});
+  b.dataset.id=c.id;b.setAttribute('aria-label',c.name);b.onclick=()=>{st.cur=c.id;save();show()};return b}));
+ $('list').replaceChildren(...all().map(c=>{
+  const on=st.fav.includes(c.id),a=el('a',{href:c.url,target:'_blank',rel:'noopener'},c.name,el('span',{textContent:c.kind}));
+  a.addEventListener('click',()=>{st.cur=c.id;save();show()});
+  const s=el('button',{type:'button'},icon(STAR));s.setAttribute('aria-label','Favorite '+c.name);s.setAttribute('aria-pressed',on);
+  s.onclick=()=>{st.fav=on?st.fav.filter(i=>i!==c.id):[...st.fav,c.id];save();draw()};
+  const li=el('li',{},a,s);
+  if(c.mine){const r=el('button',{type:'button'},icon(X));r.setAttribute('aria-label','Remove '+c.name);
+   r.onclick=()=>{st.add=st.add.filter(i=>i.id!==c.id);st.fav=st.fav.filter(i=>i!==c.id);save();draw()};li.append(r)}
+  return li}));
+ show();
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('n').value.trim();let url;
+ try{url=new URL($('u').value.trim())}catch{}
+ if(!name)return $('msg').textContent='Enter a channel name first.';
+ if(!url||url.protocol!=='https:')return $('msg').textContent='Enter a full link that starts with https://';
+ const id='u'+Date.now();st.add=[...st.add,{id,name,url:url.href}];st.cur=id;save();draw();
+ $('f').reset();$('msg').textContent=name+' added.';
+});
+draw();
+}
+</script>
+</body>
+</html>
