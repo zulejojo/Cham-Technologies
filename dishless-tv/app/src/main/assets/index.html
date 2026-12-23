@@ -38,9 +38,9 @@ button{cursor:pointer}
 <rect id="sky" width="350" height="170" fill="#24566b"/><circle id="sun" cx="256" cy="64" r="40" fill="#f6c945"/>
 <path d="M0 118 60 70 108 108 172 52 238 114 290 84 350 122V170H0Z" fill="#0b1d21" opacity=".45"/><path d="M0 146Q90 116 180 142T350 136V170H0Z" fill="#0b1d21"/>
 </svg>
-<p id="name">MBC 2</p>
-<p id="kind" class="note">Movies</p>
-<a id="watch" class="go" target="_blank" rel="noopener" href="https://shahid.mbc.net/en/livestream/mbc2/livechannel-400917">Watch live</a>
+<p id="name">Al Jazeera Arabic</p>
+<p id="kind" class="note">News in Arabic</p>
+<a id="watch" class="go" href="#">Watch live</a>
 <div id="dial" role="group" aria-label="Choose a channel"></div>
 
 <style>
@@ -52,7 +52,7 @@ button{cursor:pointer}
 #list [aria-pressed=true]{color:var(--sig)}
 #list [aria-pressed=true] path{fill:currentColor}
 </style>
-<h2>All channels</h2>
+<h2>Free channels and movies</h2>
 <ul id="list"></ul>
 
 <style>
@@ -65,29 +65,32 @@ form .go{margin-top:6px}
 <form id="f" novalidate>
 <h2>Add a channel</h2>
 <label for="n">Channel name</label><input id="n" maxlength="40" autocomplete="off">
-<label for="u">Official live page link</label><input id="u" type="url" placeholder="https://" autocomplete="off">
-<p id="msg" class="note" role="status">Paste the page where the broadcaster streams it.</p>
+<label for="u">Stream link</label><input id="u" type="url" placeholder="http://" autocomplete="off">
+<p id="msg" class="note" role="status">Use a free stream link (usually ends in .m3u8), or the link from your satellite box on home Wi-Fi.</p>
 <button class="go">Add channel</button>
 </form>
-<p class="note" style="margin-top:20px">MBC channels open in Shahid, MBC's official service. Some may need a sign-in or subscription, or be unavailable in your country. Favorites and added channels are saved on this device only.</p>
+<p class="note" style="margin-top:20px">Everything here plays inside the app with no payment. Some channels may be blocked in your country. MBC 2 is free only by satellite, so add it here from your own satellite box.</p>
 </main>
 <script>
 {
-const S='https://shahid.mbc.net/en/livestream/';
 const BASE=[
-['mbc2','MBC 2','Movies','mbc2/livechannel-400917','#24566b','#f6c945'],
-['action','MBC Action','Action and sport','mbc-action/livechannel-400921','#8a3b2c','#ffb48a'],
-['max','MBC Max','Movies','mbc-max/livechannel-400924','#6b2f55','#ffc2a1'],
-['mbc4','MBC 4','Series and shows','mbc4/livechannel-400919','#5a4a86','#f3c6db'],
-['mbc5','MBC 5','General','mbc5/livechannel-387937','#2c6b57','#f2ebc4'],
-['bolly','MBC Bollywood','Indian movies and series','mbc-bollywood/livechannel-409387','#a04a24','#ffe08a'],
-['mact','Movies Action','Action movies','movies-action/livechannel-986064','#3b4a5c','#ff9d6b'],
-['mthr','Movies Thriller','Thrillers','movies-thriller/livechannel-986069','#2b3350','#dfe6f5'],
-].map(([id,name,kind,p,sky,sun])=>({id,name,kind,url:S+p,sky,sun}));
+['aja','Al Jazeera Arabic','News in Arabic','https://live-hls-web-aja.getaj.net/AJA/index.m3u8','#8a5a1f','#ffd98a'],
+['aje','Al Jazeera English','News and documentaries','https://live-hls-web-aje.getaj.net/AJE/index.m3u8','#7a4a1c','#ffc873'],
+['arabiya','Al Arabiya','News in Arabic','https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8','#7d2f2f','#ffb9a1'],
+['f24','France 24','News in English','https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8','#1f5f8b','#dff0ff'],
+['dw','DW','News and documentaries in English','https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8','#24566b','#e8f4f8'],
+['nhk','NHK World Japan','Culture and travel in English','https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8','#5a4a86','#f3c6db'],
+['trt1','TRT 1','Series and movies in Turkish','https://tv-trt1.medya.trt.com.tr/master.m3u8','#8a3b2c','#ffb48a'],
+['notld','Night of the Living Dead','Movie, 1968, horror','archive:night-of-the-living-dead-1968_202110','#2b3350','#dfe6f5'],
+['hgf','His Girl Friday','Movie, 1940, comedy','archive:his-girl-friday-1940_202404','#6b2f55','#ffc2a1'],
+['doa','D.O.A.','Movie, 1950, thriller','archive:doa_1949','#3b4a5c','#ff9d6b'],
+['hitch','The Hitch-Hiker','Movie, 1953, thriller','archive:Hitch_Hiker','#2c6b57','#f2ebc4'],
+].map(([id,name,kind,url,sky,sun])=>({id,name,kind,url,sky,sun}));
+const play=c=>'dishless://play?u='+encodeURIComponent(c.url)+'&n='+encodeURIComponent(c.name);
 const $=i=>document.getElementById(i);
-let st={fav:[],add:[],cur:'mbc2'};
-try{const s=JSON.parse(localStorage.getItem('dishless'));if(s)st={...st,...s}}catch{}
-const save=()=>{try{localStorage.setItem('dishless',JSON.stringify(st))}catch{}};
+let st={fav:[],add:[],cur:'aja'};
+try{const s=JSON.parse(localStorage.getItem('dishless2'));if(s)st={...st,...s}}catch{}
+const save=()=>{try{localStorage.setItem('dishless2',JSON.stringify(st))}catch{}};
 const all=()=>{const a=[...BASE,...st.add.map(c=>({...c,kind:'Added by you',mine:true,sky:'#4a5f64',sun:'#d9ede8'}))];
 return [...a.filter(c=>st.fav.includes(c.id)),...a.filter(c=>!st.fav.includes(c.id))]};
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
@@ -95,15 +98,15 @@ const icon=(d)=>{const w=el('span');w.innerHTML='<svg width="24" height="24" vie
 const STAR='M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',X='M6 6l12 12M18 6L6 18';
 function show(){
  const c=all().find(c=>c.id===st.cur)||BASE[0];
- $('name').textContent=c.name;$('kind').textContent=c.kind;$('watch').href=c.url;
+ $('name').textContent=c.name;$('kind').textContent=c.kind;$('watch').href=play(c);$('watch').textContent=c.kind.startsWith('Movie')?'Play movie':'Watch live';
  $('sky').setAttribute('fill',c.sky);$('sun').setAttribute('fill',c.sun);
  for(const b of $('dial').children)b.setAttribute('aria-pressed',b.dataset.id===c.id);
 }
 function draw(){
- $('dial').replaceChildren(...all().map(c=>{const b=el('button',{type:'button',textContent:c.name.replace(/^MBC (?=[A-Z])/,'')});
+ $('dial').replaceChildren(...all().map(c=>{const b=el('button',{type:'button',textContent:c.name.replace('Al Jazeera ','AJ ')});
   b.dataset.id=c.id;b.setAttribute('aria-label',c.name);b.onclick=()=>{st.cur=c.id;save();show()};return b}));
  $('list').replaceChildren(...all().map(c=>{
-  const on=st.fav.includes(c.id),a=el('a',{href:c.url,target:'_blank',rel:'noopener'},c.name,el('span',{textContent:c.kind}));
+  const on=st.fav.includes(c.id),a=el('a',{href:play(c)},c.name,el('span',{textContent:c.kind}));
   a.addEventListener('click',()=>{st.cur=c.id;save();show()});
   const s=el('button',{type:'button'},icon(STAR));s.setAttribute('aria-label','Favorite '+c.name);s.setAttribute('aria-pressed',on);
   s.onclick=()=>{st.fav=on?st.fav.filter(i=>i!==c.id):[...st.fav,c.id];save();draw()};
@@ -117,7 +120,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
  const name=$('n').value.trim();let url;
  try{url=new URL($('u').value.trim())}catch{}
  if(!name)return $('msg').textContent='Enter a channel name first.';
- if(!url||url.protocol!=='https:')return $('msg').textContent='Enter a full link that starts with https://';
+ if(!url||!/^https?:$/.test(url.protocol))return $('msg').textContent='Enter a full link that starts with http:// or https://';
  const id='u'+Date.now();st.add=[...st.add,{id,name,url:url.href}];st.cur=id;save();draw();
  $('f').reset();$('msg').textContent=name+' added.';
 });

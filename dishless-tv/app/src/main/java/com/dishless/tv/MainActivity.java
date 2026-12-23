@@ -1,14 +1,12 @@
 package com.dishless.tv;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
     @Override
@@ -22,13 +20,10 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                // Channels open in the Shahid app if it handles the link, else in the browser.
-                if ("https".equals(u.getScheme())) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, u));
-                    } catch (ActivityNotFoundException e) {
-                        Toast.makeText(MainActivity.this, "No app can open this link", Toast.LENGTH_LONG).show();
-                    }
+                if ("dishless".equals(u.getScheme())) {
+                    startActivity(new Intent(MainActivity.this, PlayerActivity.class)
+                            .putExtra("url", u.getQueryParameter("u"))
+                            .putExtra("name", u.getQueryParameter("n")));
                 }
                 return true;
             }
